@@ -1,4 +1,4 @@
-image: python:3.13-slim
+image: python:3.15-slim
 
 stages:
   - test
@@ -42,7 +42,7 @@ pytest:
 
 mirror_to_github:
   stage: mirror
-  image: alpine:3.20
+  image: alpine:3.24
   needs:
     - black
     - isort

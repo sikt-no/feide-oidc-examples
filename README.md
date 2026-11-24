@@ -30,7 +30,7 @@ A quick search on the net can be useful, e.g. "OAuth 2.0 authorization code flow
 
 ## Requirements (all examples)
 
-- Python **3.13**
+- Python **3.15**
 - A registered Feide OIDC client (client id / secret)
 - Redirect URI registered in Feide
 
