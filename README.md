@@ -193,4 +193,4 @@ If you need a production integration, prefer a certified OIDC client library for
 
 ## License
 
-MIT (see `LICENSE`).
+MIT (see `LICENSE.md`).
