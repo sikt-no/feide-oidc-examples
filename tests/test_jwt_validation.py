@@ -2,8 +2,8 @@ from __future__ import annotations
 
 import base64
 
+import jwt
 import pytest
-from jose import jwt
 
 from feide_login_core.jwt_validation import IDTokenValidationError, validate_id_token
 

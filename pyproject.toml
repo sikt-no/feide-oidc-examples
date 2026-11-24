@@ -9,7 +9,7 @@ authors = [{name = "Sikt / Feide"}]
 dependencies = [
   "Flask>=3.0",
   "requests>=2.32",
-  "python-jose>=3.3.0",
+  "PyJWT[crypto]>=2.15",
 ]
 
 [project.optional-dependencies]
