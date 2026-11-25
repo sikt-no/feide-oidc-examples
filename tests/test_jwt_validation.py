@@ -15,7 +15,7 @@ def _b64url(data: bytes) -> str:
 def test_validate_id_token_with_oct_jwk() -> None:
     secret = b"super-secret-for-tests"
     jwk = {"kty": "oct", "kid": "test-kid", "k": _b64url(secret)}
-    jwks = {"keys": [jwk]}
+    jwks = jwt.PyJWKSet.from_dict({"keys": [jwk]})
 
     token = jwt.encode(
         {"sub": "user-123", "iss": "https://issuer.example", "aud": "client-1", "nonce": "n1"},
@@ -37,7 +37,7 @@ def test_validate_id_token_with_oct_jwk() -> None:
 def test_validate_id_token_nonce_mismatch_fails() -> None:
     secret = b"super-secret-for-tests"
     jwk = {"kty": "oct", "kid": "test-kid", "k": _b64url(secret)}
-    jwks = {"keys": [jwk]}
+    jwks = jwt.PyJWKSet.from_dict({"keys": [jwk]})
 
     token = jwt.encode(
         {"sub": "user-123", "iss": "https://issuer.example", "aud": "client-1", "nonce": "n1"},

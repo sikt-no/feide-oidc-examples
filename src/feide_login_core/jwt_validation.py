@@ -37,22 +37,22 @@ class IDTokenClaims:
         return str(val) if val is not None else None
 
 
-def _select_jwk(jwks: Mapping[str, object], kid: str) -> jwt.PyJWK:
-    """Find the signing key for `kid` in the provider's JWKS.
+def _select_jwk(jwks: jwt.PyJWKSet, kid: str) -> jwt.PyJWK:
+    """Find the signing key for `kid` in the provider's JWK Set.
 
     The returned PyJWK is bound to one algorithm, so jwt.decode() rejects tokens
     whose header claims a different one.
     """
     try:
-        return jwt.PyJWKSet.from_dict(dict(jwks))[kid]
-    except (jwt.PyJWKSetError, KeyError) as exc:
+        return jwks[kid]
+    except KeyError as exc:
         raise IDTokenValidationError(f"No usable JWK for kid={kid}") from exc
 
 
 def validate_id_token(
     *,
     id_token: str,
-    jwks: Mapping[str, object],
+    jwks: jwt.PyJWKSet,
     issuer: str,
     audience: str,
     expected_nonce: str,
@@ -100,7 +100,7 @@ def validate_id_token(
 def validate_access_token(
     *,
     token: str,
-    jwks: Mapping[str, object],
+    jwks: jwt.PyJWKSet,
     issuer: str,
     audience: str,
 ) -> Mapping[str, object]:

@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 
+import jwt
 import pytest
 import requests
 
@@ -12,9 +13,9 @@ from feide_data_source_api.config import Settings
 
 class _FakeOIDCClient:
     def __init__(self) -> None:
-        self._jwks = {"keys": [{"kid": "k", "kty": "oct", "k": "x"}]}
+        self._jwks = jwt.PyJWKSet.from_dict({"keys": [{"kid": "k", "kty": "oct", "k": "eA"}]})
 
-    def fetch_jwks(self) -> Mapping[str, object]:
+    def fetch_jwks(self) -> jwt.PyJWKSet:
         return self._jwks
 
     def token_exchange(

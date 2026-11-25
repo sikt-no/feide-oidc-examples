@@ -9,6 +9,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from http import HTTPStatus
 
+import jwt
 import requests
 
 from feide_login_core.json_utils import json_object_from_response
@@ -28,7 +29,7 @@ class OIDCClient:
     http_timeout_s: float = 5.0
 
     _discovery_cache: DiscoveryDocument | None = None
-    _jwks_cache: Mapping[str, object] | None = None
+    _jwks_cache: jwt.PyJWKSet | None = None
 
     def discover_configuration(self) -> DiscoveryDocument:
         # Production note: add a TTL and refresh logic for metadata caching.
@@ -45,7 +46,8 @@ class OIDCClient:
         object.__setattr__(self, "_discovery_cache", doc)
         return doc
 
-    def fetch_jwks(self) -> Mapping[str, object]:
+    def fetch_jwks(self) -> jwt.PyJWKSet:
+        """Fetch and parse the provider's signing keys (JWK Set)."""
         # Production note: add a TTL and refresh on unknown kid for JWKS caching.
         if self._jwks_cache is not None:
             return self._jwks_cache
@@ -54,9 +56,11 @@ class OIDCClient:
         resp = requests.get(jwks_uri, timeout=self.http_timeout_s)
         if resp.status_code != HTTPStatus.OK:
             raise OIDCError(f"JWKS fetch failed ({resp.status_code}): {resp.text}")
-        jwks = json_object_from_response(resp, error="JWKS response is not a JSON object")
-        if "keys" not in jwks:
-            raise OIDCError("JWKS response missing 'keys'")
+        try:
+            jwks = jwt.PyJWKSet.from_json(resp.text)
+        except (ValueError, AttributeError, jwt.PyJWKSetError) as exc:
+            # ValueError: not JSON. AttributeError: JSON, but not an object.
+            raise OIDCError("JWKS response is not a usable JWK Set") from exc
         object.__setattr__(self, "_jwks_cache", jwks)
         return jwks
 
