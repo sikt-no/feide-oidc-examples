@@ -14,6 +14,11 @@ import jwt
 
 from feide_login_core.json_utils import require_json_object
 
+# Feide signs tokens with RS256. Never take the algorithm from the (unverified)
+# token header: that allows algorithm confusion attacks, such as an HS256 token
+# signed with the public key as the HMAC secret.
+ALLOWED_ALGORITHMS = ["RS256"]
+
 
 class IDTokenValidationError(RuntimeError):
     pass
@@ -80,7 +85,7 @@ def validate_id_token(
         claims = jwt.decode(
             id_token,
             jwk,
-            algorithms=[str(header_obj.get("alg", "RS256"))],
+            algorithms=ALLOWED_ALGORITHMS,
             issuer=issuer,
             audience=audience,
         )
@@ -121,7 +126,7 @@ def validate_access_token(
         claims = jwt.decode(
             token,
             jwk,
-            algorithms=[str(header_obj.get("alg", "RS256"))],
+            algorithms=ALLOWED_ALGORITHMS,
             issuer=issuer,
             audience=audience,
         )
