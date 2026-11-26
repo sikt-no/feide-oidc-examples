@@ -12,9 +12,9 @@ import json
 import secrets
 from http import HTTPStatus
 
+import jwt
 import requests
 from flask import Flask, redirect, request, session, url_for
-from jose import jwt
 
 from feide_login_core.oidc_simple import discover_configuration, exchange_code_for_tokens
 from feide_login_core.pkce import generate_pkce
@@ -84,7 +84,9 @@ def create_app() -> Flask:
         id_token = token_response.get("id_token")
 
         # Step 5: Decode ID token claims (DEMO ONLY - no signature verification!).
-        claims = jwt.get_unverified_claims(id_token) if isinstance(id_token, str) else {}
+        claims = {}
+        if isinstance(id_token, str):
+            claims = jwt.decode(id_token, options={"verify_signature": False})
 
         # Step 6: Store a small session payload for the index page.
         session["user"] = {

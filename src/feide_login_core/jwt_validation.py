@@ -10,7 +10,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from typing import cast
 
-from jose import jwt
+import jwt
 
 from feide_login_core.json_utils import require_json_object
 
@@ -37,25 +37,22 @@ class IDTokenClaims:
         return str(val) if val is not None else None
 
 
-def _select_jwk(jwks: Mapping[str, object], kid: str) -> Mapping[str, object]:
-    keys = jwks.get("keys")
-    if not isinstance(keys, list):
-        raise IDTokenValidationError("JWKS 'keys' is not a list")
+def _select_jwk(jwks: jwt.PyJWKSet, kid: str) -> jwt.PyJWK:
+    """Find the signing key for `kid` in the provider's JWK Set.
 
-    keys_list = cast(list[object], keys)
-    for key in keys_list:
-        if isinstance(key, dict):
-            key_dict = cast(Mapping[str, object], key)
-            if key_dict.get("kid") == kid:
-                return key_dict
-
-    raise IDTokenValidationError(f"No matching JWK for kid={kid}")
+    The returned PyJWK is bound to one algorithm, so jwt.decode() rejects tokens
+    whose header claims a different one.
+    """
+    try:
+        return jwks[kid]
+    except KeyError as exc:
+        raise IDTokenValidationError(f"No usable JWK for kid={kid}") from exc
 
 
 def validate_id_token(
     *,
     id_token: str,
-    jwks: Mapping[str, object],
+    jwks: jwt.PyJWKSet,
     issuer: str,
     audience: str,
     expected_nonce: str,
@@ -86,9 +83,6 @@ def validate_id_token(
             algorithms=[str(header_obj.get("alg", "RS256"))],
             issuer=issuer,
             audience=audience,
-            options={
-                "verify_at_hash": False,
-            },
         )
     except Exception as exc:
         raise IDTokenValidationError("ID token validation failed") from exc
@@ -106,7 +100,7 @@ def validate_id_token(
 def validate_access_token(
     *,
     token: str,
-    jwks: Mapping[str, object],
+    jwks: jwt.PyJWKSet,
     issuer: str,
     audience: str,
 ) -> Mapping[str, object]:
@@ -130,9 +124,6 @@ def validate_access_token(
             algorithms=[str(header_obj.get("alg", "RS256"))],
             issuer=issuer,
             audience=audience,
-            options={
-                "verify_at_hash": False,
-            },
         )
     except Exception as exc:
         raise AccessTokenValidationError("Access token validation failed") from exc

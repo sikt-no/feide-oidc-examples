@@ -1,6 +1,4 @@
-# NOTE: Use a Python 3.14 image when available in your environment.
-# If your registry doesn't provide 3.14 yet, switch to the newest available 3.x image.
-FROM python:3.14-rc-slim AS base
+FROM python:3.15-slim AS base
 
 ENV PYTHONDONTWRITEBYTECODE=1
 ENV PYTHONUNBUFFERED=1
